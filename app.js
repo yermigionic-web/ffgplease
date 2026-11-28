@@ -35,6 +35,7 @@ const BGM_FILES = {
   main: "bgm/bgm-main.mp3",
   danger: "bgm/bgm-danger.mp3",
   ending: "bgm/bgm-ending.mp3",
+  great: "bgm/bgm-great.mp3",
 };
 const BGM_VOLUME = 0.3;
 const BGM_FADE = 0.8;
@@ -210,10 +211,7 @@ function sfxDoom() {
 
 function desiredBgm() {
   if (!state.started) return null;
-  if (state.ended) {
-    // 표창장 곡은 아직 없다. 징계 처분서만 ending.
-    return state.survived ? null : "ending";
-  }
+  if (state.ended) return state.survived ? "great" : "ending";
   if (state.dayIdx >= 5 || state.strikes >= 2) return "danger";
   return "main";
 }
