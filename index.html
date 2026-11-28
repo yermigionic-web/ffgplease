@@ -15,7 +15,7 @@
     <div id="alert-flash" aria-hidden="true"></div>
 
     <header class="top-bar">
-      <div class="day-badge" id="day-label">접속 대기 // --</div>
+      <div class="day-badge" id="day-label">접속 대기: --</div>
       <div class="top-actions">
         <button type="button" class="btn-mute" id="btn-mute" aria-pressed="false" aria-label="효과음 끄기">소리</button>
         <div class="strike-box" aria-live="polite">
@@ -126,7 +126,7 @@
       <div class="modal-box rule-book" id="rule-box">
         <div class="rule-cover-head">
           <p class="rule-class">대외비</p>
-          <h2 class="modal-title">[대외비 // FFG-332 당직 근무 수칙]</h2>
+          <h2 class="modal-title">[대외비: FFG-332 당직 근무 수칙]</h2>
         </div>
         <div class="modal-scroll" id="rule-scroll">
           <p class="rule-note" id="rule-note">오늘까지 하달된 지침만 유효합니다.</p>
@@ -152,7 +152,9 @@
         <h2 class="modal-title" id="event-title">알림</h2>
         <div id="event-plain">
           <div class="warn-row" id="warn-row" hidden>
-            <img id="warn-portrait" class="pixel warn-portrait" alt="" draggable="false" />
+            <div class="portrait-frame">
+              <img id="warn-portrait" class="pixel warn-portrait" alt="" draggable="false" />
+            </div>
             <div id="warn-copy"></div>
           </div>
           <div id="event-desc"></div>
@@ -164,7 +166,9 @@
             <p id="rc-sub">행정망 단말-04</p>
           </header>
           <div class="rc-comment-row">
-            <img id="rc-portrait" class="pixel" alt="" draggable="false" />
+            <div class="portrait-frame">
+              <img id="rc-portrait" class="pixel" alt="" draggable="false" />
+            </div>
             <div>
               <p id="rc-who"></p>
               <p id="rc-comment"></p>
