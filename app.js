@@ -25,14 +25,28 @@ const state = {
   wrongReject: 0,
   locked: true,
   ended: false,
+  survived: false,
   muted: false,
   started: false,
   pendingAction: null,
 };
 
+const BGM_FILES = {
+  main: "bgm/bgm-main.mp3",
+  danger: "bgm/bgm-danger.mp3",
+  ending: "bgm/bgm-ending.mp3",
+};
+const BGM_VOLUME = 0.3;
+const BGM_FADE = 0.8;
+
 let audioCtx = null;
 let masterGain = null;
 let noiseBuffer = null;
+let bgmSlots = null;
+let bgmActive = 0;
+let bgmName = null;
+let bgmFadeSerial = 0;
+let bgmUnlocked = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -167,6 +181,133 @@ function sfxClear() {
 function sfxDoom() {
   playTone(110, "square", 0.35, 0.09, 0);
   playTone(82, "sawtooth", 0.45, 0.07, 0.16);
+}
+
+function desiredBgm() {
+  if (!state.started) return null;
+  if (state.ended) {
+    // 표창장 곡은 아직 없다. 징계 처분서만 ending.
+    return state.survived ? null : "ending";
+  }
+  if (state.dayIdx >= 5 || state.strikes >= 2) return "danger";
+  return "main";
+}
+
+function ensureBgmGraph() {
+  const ac = ensureAudio();
+  if (!ac) return null;
+  if (bgmSlots) return ac;
+  bgmSlots = [0, 1].map(() => {
+    const audio = new Audio();
+    audio.loop = true;
+    audio.preload = "auto";
+    const source = ac.createMediaElementSource(audio);
+    const gain = ac.createGain();
+    gain.gain.value = 0;
+    source.connect(gain);
+    gain.connect(ac.destination);
+    return { audio, gain };
+  });
+  return ac;
+}
+
+function rampGain(param, value, seconds) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const duration = Math.max(seconds, 0.05);
+  param.cancelScheduledValues(now);
+  const current = param.value;
+  param.setValueAtTime(current, now);
+  if (value <= 0.0001) {
+    param.linearRampToValueAtTime(0, now + duration);
+    return;
+  }
+  param.setValueAtTime(Math.max(current, 0.0001), now);
+  param.exponentialRampToValueAtTime(value, now + duration);
+}
+
+function pauseSlotLater(slot, serial) {
+  window.setTimeout(() => {
+    if (serial !== bgmFadeSerial) return;
+    if (!bgmSlots || slot === bgmSlots[bgmActive]) return;
+    slot.audio.pause();
+  }, BGM_FADE * 1000 + 60);
+}
+
+function unlockBgmSlots() {
+  if (bgmUnlocked || !bgmSlots || !audioCtx) return;
+  bgmUnlocked = true;
+  bgmSlots.forEach((slot) => {
+    if (!slot.audio.getAttribute("src")) slot.audio.src = BGM_FILES.main;
+    slot.gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    slot.audio.play().catch(() => {});
+  });
+  window.setTimeout(() => {
+    if (!bgmSlots) return;
+    bgmSlots.forEach((slot, index) => {
+      if (index !== bgmActive && slot.gain.gain.value < 0.02) slot.audio.pause();
+    });
+  }, 400);
+}
+
+function syncBgm() {
+  const ac = ensureBgmGraph();
+  if (!ac || !bgmSlots) return;
+  if (!state.muted) unlockBgmSlots();
+  const next = desiredBgm();
+  const level = state.muted ? 0 : BGM_VOLUME;
+
+  if (!next) {
+    bgmFadeSerial += 1;
+    const serial = bgmFadeSerial;
+    bgmSlots.forEach((slot) => rampGain(slot.gain.gain, 0, BGM_FADE));
+    window.setTimeout(() => {
+      if (serial !== bgmFadeSerial || desiredBgm()) return;
+      bgmSlots.forEach((slot) => slot.audio.pause());
+    }, BGM_FADE * 1000 + 60);
+    bgmName = null;
+    return;
+  }
+
+  if (next === bgmName) {
+    const slot = bgmSlots[bgmActive];
+    if (state.muted) {
+      rampGain(slot.gain.gain, 0, 0.15);
+      slot.audio.pause();
+      return;
+    }
+    if (slot.audio.paused) {
+      slot.audio.play().catch(() => {});
+    }
+    rampGain(slot.gain.gain, BGM_VOLUME, 0.45);
+    return;
+  }
+
+  const outgoing = bgmSlots[bgmActive];
+  const incomingIndex = 1 - bgmActive;
+  const incoming = bgmSlots[incomingIndex];
+  bgmFadeSerial += 1;
+  const serial = bgmFadeSerial;
+  incoming.audio.src = BGM_FILES[next];
+  incoming.audio.currentTime = 0;
+  incoming.gain.gain.cancelScheduledValues(ac.currentTime);
+  incoming.gain.gain.setValueAtTime(0, ac.currentTime);
+
+  if (level > 0) {
+    incoming.audio.play().then(() => {
+      if (serial !== bgmFadeSerial || state.muted || desiredBgm() !== next) return;
+      rampGain(incoming.gain.gain, BGM_VOLUME, BGM_FADE);
+    }).catch(() => {});
+    rampGain(outgoing.gain.gain, 0, BGM_FADE);
+    pauseSlotLater(outgoing, serial);
+  } else {
+    incoming.audio.pause();
+    rampGain(outgoing.gain.gain, 0, 0.15);
+    outgoing.audio.pause();
+  }
+
+  bgmActive = incomingIndex;
+  bgmName = next;
 }
 
 function pressButton(button) {
@@ -368,6 +509,7 @@ function registerStrike(doc) {
   sfxError();
   shakeScreen();
   updateHud();
+  syncBgm();
   if (state.strikes >= 3) {
     window.setTimeout(() => showEnding(false, doc), TIMING.readWrong);
     return;
@@ -402,6 +544,7 @@ function proceedNext() {
       showEnding(true);
       return;
     }
+    syncBgm();
     sfxDayEnd();
     renderRulebook();
     showDayBriefing();
@@ -539,8 +682,10 @@ function tendencyFootnote() {
 
 function showEnding(survived, lastDoc) {
   state.ended = true;
+  state.survived = survived;
   state.locked = true;
   setDecisionEnabled(false);
+  syncBgm();
   if (survived) sfxClear();
   else sfxDoom();
 
@@ -629,6 +774,7 @@ function startGame() {
   $("char-line").textContent = `${state.playerName} 당직사관 로그인 완료. 금일 지침을 확인하십시오.`;
   $("doc-footer").textContent = `최종 결재관: 당직사관 ${state.playerName} (인)`;
   sfxBoot();
+  syncBgm();
   renderRulebook();
   updateHud();
   showDayBriefing();
@@ -640,11 +786,10 @@ function toggleMute() {
   button.classList.toggle("off", state.muted);
   button.textContent = state.muted ? "음소거" : "소리";
   button.setAttribute("aria-pressed", state.muted ? "true" : "false");
-  button.setAttribute("aria-label", state.muted ? "효과음 켜기" : "효과음 끄기");
-  if (!state.muted) {
-    ensureAudio();
-    sfxClick();
-  }
+  button.setAttribute("aria-label", state.muted ? "소리 켜기" : "소리 끄기");
+  if (!state.muted) ensureAudio();
+  syncBgm();
+  if (!state.muted) sfxClick();
 }
 
 function bindUi() {
@@ -669,6 +814,11 @@ function bindUi() {
   $("btn-approve").addEventListener("click", () => handleDecision(true));
   $("btn-reject").addEventListener("click", () => handleDecision(false));
   $("btn-mute").addEventListener("click", toggleMute);
+  $("game-shell").addEventListener("pointerdown", () => {
+    if (!state.started || state.muted || !bgmSlots || !bgmName) return;
+    const slot = bgmSlots[bgmActive];
+    if (slot.audio.paused) slot.audio.play().catch(() => {});
+  });
   $("event-btn").addEventListener("click", () => {
     sfxClick();
     closeEventModal();
