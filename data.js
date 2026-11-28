@@ -10,13 +10,12 @@
  *   assets/character/approve/{file}-a.png
  *   assets/character/reject/{file}-r.png
  * charKey 와 파일 이름이 같으면 그대로 연결됩니다.
- * 도경원만 파일명이 dokyungwon 이라 CHARACTERS.file 로 이어 둡니다.
  */
 const CHARACTERS = {
   ryuwoohee: { name: "류우희", rank: "갑판부 병장" },
   kangboree: { name: "강보리", rank: "갑판부 일병" },
   ohminzo: { name: "오민조", rank: "보급부 조리상병" },
-  dokyeongwon: { name: "도경원", rank: "기관부 상사", file: "dokyungwon" },
+  dokyungwon: { name: "도경원", rank: "기관부 상사" },
   kimseodam: { name: "김서담", rank: "갑판부 중사" },
   jeongseonghye: { name: "정성혜", rank: "의무 하사" },
   hansejin: { name: "한세진", rank: "작전관 대위" },
@@ -100,7 +99,7 @@ const DAYS_DATA = [
   ],
   [
     {
-      charKey: "dokyeongwon",
+      charKey: "dokyungwon",
       char: "도경원", rank: "기관부 상사", id: "FFG-332-201", weather: "양호",
       title: "기관실 내열장갑 소형(S) 치수 별도 보급 청구",
       dept: "기관부", author: "상사 도경원 (서명 완료)",
@@ -214,7 +213,7 @@ const DAYS_DATA = [
   ],
   [
     {
-      charKey: "dokyeongwon",
+      charKey: "dokyungwon",
       char: "도경원", rank: "기관부 상사", id: "FFG-332-501", weather: "양호",
       title: "보조발전기 냉각수 누수 긴급 보수 및 차수판 점검",
       dept: "기관부", author: "상사 도경원 (서명 완료)",
