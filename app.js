@@ -54,13 +54,32 @@ function fmt(text) {
   return String(text ?? "").split("{name}").join(state.playerName);
 }
 
-function characterOf(charId) {
-  return CHARACTERS[charId] || { name: charId || "승조원", rank: "승조원" };
+function characterOf(ref) {
+  if (ref && typeof ref === "object") {
+    const key = ref.charKey;
+    const meta = CHARACTERS[key] || {};
+    return {
+      id: key,
+      name: ref.char || meta.name || key || "승조원",
+      rank: ref.rank || meta.rank || "승조원",
+    };
+  }
+  const meta = CHARACTERS[ref] || {};
+  return {
+    id: ref,
+    name: meta.name || ref || "승조원",
+    rank: meta.rank || "승조원",
+  };
 }
 
-function spriteSrc(charId, mood) {
+function spriteFileKey(charKey) {
+  const meta = CHARACTERS[charKey];
+  return (meta && meta.file) || charKey;
+}
+
+function spriteSrc(charKey, mood) {
   const pair = MOOD_FILE[mood] || MOOD_FILE.neutral;
-  return `assets/character/${pair[0]}/${charId}-${pair[1]}.png`;
+  return `assets/character/${pair[0]}/${spriteFileKey(charKey)}-${pair[1]}.png`;
 }
 
 function currentDoc() {
@@ -396,8 +415,7 @@ function setSprite(charId, mood, animateEnter) {
   });
 }
 
-function setDialogue(charId, line) {
-  const person = characterOf(charId);
+function setDialogue(person, line) {
   $("char-name").textContent = `${person.rank} ${person.name}`;
   $("char-line").textContent = fmt(line);
 }
@@ -451,9 +469,10 @@ function loadDocument() {
   clearStamp();
   fillPaper(doc);
   updateHud();
-  setDialogue(doc.charId, doc.intro);
-  setSprite(doc.charId, "neutral", true);
-  preloadMoods(doc.charId);
+  const person = characterOf(doc);
+  setDialogue(person, doc.intro);
+  setSprite(doc.charKey, "neutral", true);
+  preloadMoods(doc.charKey);
   sfxEnter();
   window.setTimeout(() => {
     if (state.ended) return;
@@ -483,8 +502,8 @@ function handleDecision(isApprove) {
   pressButton($(isApprove ? "btn-approve" : "btn-reject"));
   sfxStamp();
   showStamp(isApprove);
-  setSprite(doc.charId, isApprove ? "approve" : "reject", false);
-  setDialogue(doc.charId, isApprove ? doc.approveLine : doc.rejectLine);
+  setSprite(doc.charKey, isApprove ? "approve" : "reject", false);
+  setDialogue(characterOf(doc), isApprove ? doc.approveLine : doc.rejectLine);
 
   if (isApprove) state.approveCount += 1;
   else state.rejectCount += 1;
