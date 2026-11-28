@@ -94,29 +94,52 @@
     </footer>
 
     <div class="modal-backdrop open" id="login-modal">
-      <div class="modal-box login-box">
-        <div class="modal-scroll">
-          <h2 class="modal-title login-title">[FFG-332 건운함 행정망 로그인]</h2>
-          <div class="login-desc">
-            월요일부터 토요일까지, 6일.<br />
-            건운함 당직 결재는 당신 몫입니다.<br /><br />
-            하단 <b>[규정집]</b>을 확인하고 서류를 승인하거나 반려하십시오.<br />
-            <span class="login-warn">오류 3회 누적 시 즉시 부조리 징계입니다.</span><br />
-            영웅담은 없습니다. 서류만 있습니다.
-          </div>
-          <label class="input-label" for="player-name-input">당직사관 성명 (최대 8자)</label>
-          <input
-            type="text"
-            id="player-name-input"
-            class="name-input"
-            maxlength="8"
-            placeholder="미입력 시 김건운"
-            autocomplete="off"
-            autocapitalize="off"
-            enterkeyhint="done"
-          />
+      <div class="boot-screen">
+        <header class="boot-head">
+          <p class="boot-net">ROKN-NET v2.44: 제3해역함대 제32호위함전대</p>
+          <p class="boot-badge">50K EDITION</p>
+        </header>
+
+        <div class="boot-hero">
+          <svg class="boot-emblem" viewBox="0 0 96 108" aria-hidden="true">
+            <path fill="#102016" stroke="#7ce890" stroke-width="6" stroke-linejoin="miter" d="M12 10h72v38l-8 8-8 8-8 8-8 8-4 10-4-10-8-8-8-8-8-8-8-8z"/>
+            <rect x="38" y="20" width="20" height="14" fill="none" stroke="#f2b84b" stroke-width="4"/>
+            <rect x="46" y="32" width="4" height="38" fill="#f2b84b"/>
+            <rect x="24" y="40" width="48" height="4" fill="#f2b84b"/>
+            <rect x="28" y="66" width="40" height="4" fill="#f2b84b"/>
+            <rect x="20" y="50" width="4" height="20" fill="#f2b84b"/>
+            <rect x="72" y="50" width="4" height="20" fill="#f2b84b"/>
+            <rect x="24" y="62" width="4" height="8" fill="#f2b84b"/>
+            <rect x="68" y="62" width="4" height="8" fill="#f2b84b"/>
+          </svg>
+          <h1 class="boot-title">FFG-332 건운함</h1>
+          <p class="boot-sub">당직사관 결재 시뮬레이터</p>
         </div>
-        <div class="modal-actions">
+
+        <div class="boot-mid">
+          <p class="boot-slogan">"영웅담은 없으니 서류로 일합시다."</p>
+          <ul class="boot-brief">
+            <li><b>근무 기간:</b> 월요일 ~ 토요일 (6일)</li>
+            <li><b>근무 수칙:</b> 하단 [규정집] 확인 후 승인 / 반려 결재</li>
+            <li class="boot-caution"><b>주의 사항:</b> 오류 3회 누적 시 즉시 보직 해임 및 징계 처분</li>
+          </ul>
+        </div>
+
+        <div class="boot-form">
+          <label class="input-label" for="player-name-input">당직사관 성명 (최대 8자)</label>
+          <div class="prompt-field">
+            <span class="prompt-mark" aria-hidden="true">&gt;</span>
+            <input
+              type="text"
+              id="player-name-input"
+              class="name-input"
+              maxlength="8"
+              placeholder="미입력 시 김건운"
+              autocomplete="off"
+              autocapitalize="off"
+              enterkeyhint="done"
+            />
+          </div>
           <button type="button" class="btn-start" id="btn-start">당직 신고 및 근무 개시</button>
         </div>
       </div>
