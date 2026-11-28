@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1419" />
+  <meta name="description" content="FFG-332 건운함 당직사관 결재 시뮬레이터. 월요일부터 토요일까지, 규정과 부조리 사이를 결재한다." />
+  <title>FFG-332 건운함 당직사관 결재 시뮬레이터</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%23080b0e' width='16' height='16'/%3E%3Crect fill='%237ce890' x='3' y='3' width='10' height='10'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@latest/neodgm/style.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="alert-flash" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <div class="day-badge" id="day-label">접속 대기 // --</div>
+      <div class="top-actions">
+        <button type="button" class="btn-mute" id="btn-mute" aria-pressed="false" aria-label="효과음 끄기">소리</button>
+        <div class="strike-box" aria-live="polite">
+          <span id="strike-count">오류 0/3</span>
+          <span class="strike-led" id="led-1"></span>
+          <span class="strike-led" id="led-2"></span>
+          <span class="strike-led" id="led-3"></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="booth-window" id="booth" aria-label="당직실 창구 CCTV-04">
+      <div class="booth-bg" aria-hidden="true"></div>
+      <div class="booth-header">
+        <span class="rec"><i></i>REC</span>
+        <span>CCTV-04</span>
+        <span class="officer-tag" id="officer-tag">당직사관: ---</span>
+      </div>
+      <div class="sprite-wrap" id="sprite-wrap">
+        <img id="sprite-img" class="sprite-img pixel" alt="" draggable="false" />
+      </div>
+      <div class="dialogue-area">
+        <div class="char-name" id="char-name">행정망</div>
+        <div class="char-line" id="char-line" aria-live="polite">당직사관 로그인 대기 중...</div>
+      </div>
+    </section>
+
+    <main class="desk-area" id="desk-area">
+      <article class="doc-paper" id="doc-paper">
+        <div class="doc-kicker">해군 호위함 건운함 FFG-332 · 함내 결재</div>
+        <div class="doc-header">
+          <span id="doc-id">문서번호: ---</span>
+          <span id="doc-weather">해상상태: ---</span>
+        </div>
+        <h2 class="doc-title" id="doc-title">결재 서류 대기</h2>
+        <div class="doc-meta">
+          <div id="doc-dept">부서: -</div>
+          <div id="doc-author">기안: -</div>
+        </div>
+        <div class="doc-body" id="doc-body">로그인 후 첫 서류가 올라옵니다.</div>
+        <div class="doc-footer" id="doc-footer">최종 결재관: 당직사관 --- (인)</div>
+        <div class="stamp-mark" id="stamp-mark">승인</div>
+        <div class="stamp-bang" id="stamp-bang">쾅!</div>
+      </article>
+    </main>
+
+    <footer class="controls">
+      <button type="button" class="btn-rule" id="btn-rule">규정집</button>
+      <button type="button" class="btn-approve" id="btn-approve" disabled>승인</button>
+      <button type="button" class="btn-reject" id="btn-reject" disabled>반려</button>
+    </footer>
+
+    <div class="modal-backdrop open" id="login-modal">
+      <div class="modal-box login-box">
+        <div class="modal-scroll">
+          <h2 class="modal-title login-title">[FFG-332 건운함 행정망 로그인]</h2>
+          <div class="login-desc">
+            월요일부터 토요일까지, 6일.<br />
+            건운함 당직 결재는 당신 몫입니다.<br /><br />
+            하단 <b>[규정집]</b>을 확인하고 서류를 승인하거나 반려하십시오.<br />
+            <span class="login-warn">오류 3회 누적 시 즉시 부조리 징계입니다.</span><br />
+            영웅담은 없습니다. 서류만 있습니다.
+          </div>
+          <label class="input-label" for="player-name-input">당직사관 성명 (최대 8자)</label>
+          <input
+            type="text"
+            id="player-name-input"
+            class="name-input"
+            maxlength="8"
+            placeholder="미입력 시 김건운"
+            autocomplete="off"
+            autocapitalize="off"
+            enterkeyhint="done"
+          />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-start" id="btn-start">당직 신고 및 근무 개시</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="rule-modal">
+      <div class="modal-box" id="rule-box">
+        <div class="modal-scroll" id="rule-scroll">
+          <h2 class="modal-title">[FFG-332 당직사관 결재 지침서]</h2>
+          <p class="rule-note" id="rule-note">오늘까지 하달된 지침만 유효합니다.</p>
+          <div class="rule-section">
+            <div class="rule-ok">해도 되는 것 (승인)</div>
+            <ul class="rule-list" id="rule-ok-list"></ul>
+          </div>
+          <div class="rule-section">
+            <div class="rule-no">하지 말 것 (반려)</div>
+            <ul class="rule-list" id="rule-no-list"></ul>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-close" id="btn-rule-close">지침서 덮기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="event-modal">
+      <div class="modal-box" id="event-box">
+        <div class="modal-scroll">
+        <h2 class="modal-title" id="event-title">알림</h2>
+        <div id="event-plain">
+          <div class="warn-row" id="warn-row" hidden>
+            <img id="warn-portrait" class="pixel warn-portrait" alt="" draggable="false" />
+            <div id="warn-copy"></div>
+          </div>
+          <div id="event-desc"></div>
+        </div>
+        <article id="result-card" class="result-card" hidden>
+          <header class="rc-head">
+            <p id="rc-kicker">FFG-332 건운함</p>
+            <h3 id="rc-heading">당직사관 표창장</h3>
+            <p id="rc-sub">행정망 단말-04</p>
+          </header>
+          <div class="rc-comment-row">
+            <img id="rc-portrait" class="pixel" alt="" draggable="false" />
+            <div>
+              <p id="rc-who"></p>
+              <p id="rc-comment"></p>
+            </div>
+          </div>
+          <dl class="rc-grid">
+            <div><dt>성명</dt><dd id="rc-name"></dd></div>
+            <div><dt>오류</dt><dd id="rc-strikes"></dd></div>
+            <div><dt>결재 성향</dt><dd id="rc-tendency"></dd></div>
+            <div><dt>집계</dt><dd id="rc-tally"></dd></div>
+          </dl>
+          <p id="rc-duty" class="rc-duty"></p>
+          <p id="rc-reason" class="rc-reason"></p>
+          <p id="rc-stamp" class="rc-stamp">표창</p>
+        </article>
+        <p id="save-status" class="save-status" hidden></p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-save" id="btn-save" hidden>결과서 이미지 저장</button>
+          <button type="button" class="modal-close" id="event-btn">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
