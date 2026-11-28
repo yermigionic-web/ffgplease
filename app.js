@@ -35,6 +35,7 @@ const BGM_FILES = {
   main: "bgm/bgm-main.mp3",
   danger: "bgm/bgm-danger.mp3",
   ending: "bgm/bgm-ending.mp3",
+  great: "bgm/bgm-great.mp3",
 };
 const BGM_VOLUME = 0.3;
 const BGM_FADE = 0.8;
@@ -52,6 +53,12 @@ const $ = (id) => document.getElementById(id);
 
 function fmt(text) {
   return String(text ?? "").split("{name}").join(state.playerName);
+}
+
+function withObj(name) {
+  const code = name.charCodeAt(name.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return `${name}를`;
+  return (code - 0xAC00) % 28 > 0 ? `${name}을` : `${name}를`;
 }
 
 function characterOf(ref) {
@@ -204,10 +211,7 @@ function sfxDoom() {
 
 function desiredBgm() {
   if (!state.started) return null;
-  if (state.ended) {
-    // 표창장 곡은 아직 없다. 징계 처분서만 ending.
-    return state.survived ? null : "ending";
-  }
+  if (state.ended) return state.survived ? "great" : "ending";
   if (state.dayIdx >= 5 || state.strikes >= 2) return "danger";
   return "main";
 }
@@ -347,8 +351,8 @@ function updateHud() {
   const pos = docs.length ? `${Math.min(state.docIdx + 1, docs.length)}/${docs.length}` : "-/-";
   const dayNo = Math.min(state.dayIdx + 1, Math.max(DAYS_DATA.length, 1));
   $("day-label").textContent = state.started
-    ? `DAY ${dayNo} (${dayName}) // ${pos}`
-    : "접속 대기 // --";
+    ? `DAY ${dayNo} (${dayName}): ${pos}`
+    : "접속 대기: --";
   $("strike-count").textContent = `오류 ${state.strikes}/3`;
   for (let i = 1; i <= 3; i += 1) {
     $(`led-${i}`).classList.toggle("on", i <= state.strikes);
@@ -535,8 +539,8 @@ function registerStrike(doc) {
   }
   const warnerId = state.strikes === 1 ? "kimchaeyoon" : "hansejin";
   const line = state.strikes === 1
-    ? `${state.playerName} 당직사관님, 방금 건 오류입니다. 시말서 올려뒀습니다.`
-    : `${state.playerName} 당직사관, 오류가 벌써 두 번째네요. 한 번만 더 틀리면 제가 못 덮어줍니다.`;
+    ? `${state.playerName} 당직사관님, 방금 결재 건은 명백한 규정 위반입니다. 상부에서 행정실로 전화 오기 전에 시말서 양식 미리 띄워뒀습니다. 서명만 하십시오.`
+    : `${state.playerName} 당직사관, 오류가 벌써 두 번째야. 난 절차대로 보고만 받았을 뿐이니까, 한 번만 더 실수하면 내 결재 라인으로 못 덮어줘. 알아서 잘해.`;
   window.setTimeout(() => {
     showWarning(warnerId, line, doc.mistakeReason, proceedNext);
   }, TIMING.readWrong);
@@ -685,7 +689,11 @@ function survivalComment() {
 function punishmentComment(doc) {
   const name = state.playerName;
   const reason = doc ? fmt(doc.mistakeReason) : "행정 오류 3회 누적";
-  return `대상: 당직사관 ${name}. 마지막 위반 — ${reason}\n\n"당직 근무 태만 및 규정 위반으로 ${name}을(를) 즉시 직위 해제한다. 금일부로 김서담 중사 휘하 '우천 시 함수 깡깡이 특별반' 및 3일 연속 새벽뱃(02~06시)에 투입하라."`;
+  return {
+    line: `나 때는 이보다 빡빡한 당직도 눈 하나 깜짝 안 하고 넘겼어. 서류 몇 장도 못 거르면서 무슨 당직사관이야. ${name}, 즉시 보직 해임한다.`,
+    violation: `[최종 위반] ${reason}`,
+    posting: "[후속 발령] 갑판부 김서담 중사 휘하 '우천 시 함수 깡깡이 특별반' 편입 및 3일 연속 새벽뱃(02~06시) 투입.",
+  };
 }
 
 function tendencyFootnote() {
@@ -710,7 +718,7 @@ function showEnding(survived, lastDoc) {
 
   const speakerId = endingSpeaker(survived);
   const speaker = characterOf(speakerId);
-  const comment = survived ? survivalComment() : punishmentComment(lastDoc);
+  const order = survived ? null : punishmentComment(lastDoc);
   $("event-plain").hidden = true;
   $("result-card").hidden = false;
   $("btn-save").hidden = false;
@@ -718,25 +726,25 @@ function showEnding(survived, lastDoc) {
   $("result-card").classList.toggle("commend", survived);
 
   $("rc-kicker").textContent = "FFG-332 건운함 행정망";
-  $("rc-heading").textContent = survived ? "당직사관 표창장" : "부조리 징계 처분서";
+  $("rc-heading").textContent = survived ? "당직사관 표창장" : "당직사관 보직 해임 및 징계 처분서";
   $("rc-sub").textContent = survived ? "6일 생존 완료" : "GAME OVER";
   const portrait = $("rc-portrait");
   portrait.src = spriteSrc(speakerId, survived ? "neutral" : "reject");
   portrait.alt = `${speaker.rank} ${speaker.name}`;
   $("rc-who").textContent = `${speaker.rank} ${speaker.name}`;
-  $("rc-comment").textContent = comment;
+  $("rc-comment").textContent = survived ? survivalComment() : order.line;
   $("rc-name").textContent = state.playerName;
   $("rc-strikes").textContent = `${state.strikes}/3`;
   $("rc-tendency").textContent = tendencyLabel();
   $("rc-tally").textContent = `승인 ${state.approveCount} / 반려 ${state.rejectCount}`;
   $("rc-duty").textContent = survived
     ? "근무: 월요일부터 토요일까지 완주"
-    : `근무 중단: DAY ${Math.min(state.dayIdx + 1, DAYS_DATA.length)} 직위 해제`;
-  $("rc-reason").textContent = tendencyFootnote();
+    : order.violation;
+  $("rc-reason").textContent = survived ? tendencyFootnote() : order.posting;
   $("rc-stamp").textContent = survived ? "표창" : "징계";
 
   openEventShell(
-    survived ? "[6일 생존 완료 // 건운함 당직사관 표창]" : "[GAME OVER // 부조리 징계 처분서]",
+    survived ? "[6일 생존 완료: 건운함 당직사관 표창]" : "[GAME OVER: 당직사관 보직 해임 및 징계 처분서]",
     survived ? "good" : "danger"
   );
   $("event-btn").textContent = "처음부터 다시 근무";
