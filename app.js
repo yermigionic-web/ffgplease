@@ -103,10 +103,10 @@ function tendencyKey() {
 
 function tendencyLabel() {
   return {
-    straight: "원칙",
-    lenient: "방임",
-    harsh: "과잉",
-    mixed: "혼선",
+    straight: "무결점 FM",
+    lenient: "물렁한 도장 공장",
+    harsh: "묻지마 반려 머신",
+    mixed: "아슬아슬 생존형",
   }[tendencyKey()];
 }
 
@@ -666,24 +666,24 @@ function survivalComment() {
   const name = state.playerName;
   const tend = tendencyKey();
   if (state.strikes === 0) {
-    return `이서임 함장: "그래, ${name}. 이 정도면 건운함 당직 맡겨둘 만하군. 내일 출동 준비해라. 표창은 서류일 뿐이고, 출동은 서류가 아니다."`;
+    return `"그래, ${name}. 이 정도면 건운함 당직 맡겨둘 만하군. 내일 출동 준비해라. 표창은 서류일 뿐이고, 출동은 서류가 아니다."`;
   }
   if (state.strikes === 1 && tend === "lenient") {
-    return `한세진 대위: "표창은 올립니다, ${name} 당직사관. 다만 통과시키면 안 되는 서류에 도장을 찍으셨어요. 한 건은 제가 덮습니다. 두 건은 보고서예요."`;
+    return `"${name} 당직사관, 통과시키면 안 되는 서류에 도장을 찍었더군. 표창은 올려두겠지만, 그 한 건은 내 선에서 덮어둔 거다."`;
   }
   if (state.strikes === 1 && tend === "harsh") {
-    return `한세진 대위: "${name} 당직사관, 막아야 할 건 잘 봤는데 통과시킬 서류까지 반려했네요. 표창은 나가지만 그 반려 한 건은 기록에 남습니다."`;
+    return `"${name} 당직사관, 막아야 할 건 잘 걸렀는데 통과시킬 서류까지 반려했더군. 표창은 올려두겠지만, 그 한 건은 내 수첩에 적어둘게."`;
   }
   if (state.strikes === 1) {
-    return `한세진 대위: "한 번은 넘겼네요, ${name} 당직사관. 표창은 나가지만 시말서는 기록에 남습니다."`;
+    return `"${name} 당직사관, 한 건은 그냥 넘긴다. 표창은 올려두겠지만, 시말서는 내 수첩에 남길게."`;
   }
   if (tend === "lenient") {
-    return `김채윤 일병: "생존은 하셨습니다, ${name} 당직사관님. 승인 도장이 후하셔서 표창 문구는 '큰 사고는 없었다'로 적어둡니다."`;
+    return `"${name} 당직사관님. 승인 도장이 후했습니다. 표창 문구는 '큰 사고는 없었다'로 적어 두겠습니다."`;
   }
   if (tend === "harsh") {
-    return `김채윤 일병: "${name} 당직사관님, 반려 도장도 소모품입니다. 오류 두 번. 표창은 나가되, 다음 주 규정집은 제가 책상 위에 올려두겠습니다."`;
+    return `"${name} 당직사관님, 반려 도장도 소모품입니다. 오류 두 건. 표창은 나가되, 다음 주 규정집은 책상 위에 올려 두겠습니다."`;
   }
-  return `김채윤 일병: "오류 두 번이면 표창 문구를 제가 아주 건조하게 적어둡니다. ${name} 당직사관님, 다음 주는 규정집부터 펴세요."`;
+  return `"오류 두 건이면 표창 문구는 건조하게 적겠습니다. ${name} 당직사관님, 다음 주는 규정집부터 펴 두십시오."`;
 }
 
 function punishmentComment(doc) {
@@ -697,14 +697,15 @@ function punishmentComment(doc) {
 }
 
 function tendencyFootnote() {
-  if (tendencyKey() === "straight") return "부당 승인 0건, 부당 반려 0건.";
-  if (tendencyKey() === "lenient") {
-    return `부당 승인 ${state.wrongApprove}건. 도장을 너무 쉽게 찍었습니다.`;
+  const key = tendencyKey();
+  if (key === "straight") return "특이사항: 부당 결재 0건 (인사 고과 반영 예정)";
+  if (key === "lenient") {
+    return `특이사항: 부당 승인 ${state.wrongApprove}건 기록됨 (인사 고과 반영 예정)`;
   }
-  if (tendencyKey() === "harsh") {
-    return `부당 반려 ${state.wrongReject}건. 통과시킬 서류까지 막았습니다.`;
+  if (key === "harsh") {
+    return `특이사항: 부당 반려 ${state.wrongReject}건 기록됨 (인사 고과 반영 예정)`;
   }
-  return `부당 승인 ${state.wrongApprove}건, 부당 반려 ${state.wrongReject}건. 기준이 서류마다 흔들렸습니다.`;
+  return `특이사항: 부당 승인 ${state.wrongApprove}건, 부당 반려 ${state.wrongReject}건 기록됨 (인사 고과 반영 예정)`;
 }
 
 function showEnding(survived, lastDoc) {
@@ -725,8 +726,8 @@ function showEnding(survived, lastDoc) {
   $("result-card").classList.toggle("punish", !survived);
   $("result-card").classList.toggle("commend", survived);
 
-  $("rc-kicker").textContent = "FFG-332 건운함 행정망";
-  $("rc-heading").textContent = survived ? "당직사관 표창장" : "당직사관 보직 해임 및 징계 처분서";
+  $("rc-kicker").textContent = survived ? "" : "FFG-332 건운함 행정망";
+  $("rc-heading").textContent = survived ? "표 창 장" : "당직사관 보직 해임 및 징계 처분서";
   $("rc-sub").textContent = survived ? "6일 생존 완료" : "GAME OVER";
   const portrait = $("rc-portrait");
   portrait.src = spriteSrc(speakerId, survived ? "neutral" : "reject");
