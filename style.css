@@ -148,7 +148,14 @@ img {
   );
   pointer-events: none;
   z-index: 8;
+}
+
+.top-bar::after {
   animation: crtFlicker 7s steps(2) infinite;
+}
+
+.booth-window::after {
+  opacity: 0.5;
 }
 
 .day-badge {
@@ -293,6 +300,7 @@ img {
 .sprite-wrap {
   position: relative;
   z-index: 2;
+  -webkit-touch-callout: none;
   width: 46%;
   max-width: 176px;
   height: 100%;
@@ -327,6 +335,10 @@ img {
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .dialogue-area {
@@ -986,6 +998,7 @@ img {
 
 .portrait-frame {
   position: relative;
+  -webkit-touch-callout: none;
   width: 76px;
   min-height: 96px;
   align-self: stretch;
@@ -1007,6 +1020,10 @@ img {
   display: block;
   background: transparent;
   border: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 #warn-copy {

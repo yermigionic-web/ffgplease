@@ -1,5 +1,3 @@
-/* FFG-332 당직사관 결재 시뮬레이터 */
-
 const DEFAULT_NAME = "김건운";
 const MOOD_FILE = {
   neutral: ["neutral", "n"],
@@ -819,7 +817,15 @@ function toggleMute() {
   if (!state.muted) sfxClick();
 }
 
+function guardCharacterImages() {
+  document.querySelectorAll("#sprite-wrap, #sprite-img, .portrait-frame, .portrait-frame img").forEach((node) => {
+    node.addEventListener("contextmenu", (event) => event.preventDefault());
+    node.addEventListener("dragstart", (event) => event.preventDefault());
+  });
+}
+
 function bindUi() {
+  guardCharacterImages();
   $("btn-start").addEventListener("click", () => {
     pressButton($("btn-start"));
     startGame();

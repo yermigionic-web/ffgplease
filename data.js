@@ -1,16 +1,3 @@
-/*
- * FFG-332 건운함 당직사관 결재 시뮬레이터 - 6일치 시나리오
- * ----------------------------------------------------
- * 시나리오를 고칠 때는 이 파일만 보면 됩니다.
- * 대사·본문의 {name} 은 로그인 이름으로 바뀝니다.
- * shouldApprove 가 true 면 승인이 정답, false 면 반려가 정답입니다.
- *
- * 초상 파일 (저장소에 있는 33장):
- *   assets/character/neutral/{file}-n.png
- *   assets/character/approve/{file}-a.png
- *   assets/character/reject/{file}-r.png
- * charKey 와 파일 이름이 같으면 그대로 연결됩니다.
- */
 const CHARACTERS = {
   ryuwoohee: { name: "류우희", rank: "갑판부 병장" },
   kangboree: { name: "강보리", rank: "갑판부 일병" },
